@@ -387,6 +387,10 @@ class BaseSummarizer:
         return summaries
 
 
+# Output ceiling for Claude batches, leaving room for thinking.
+_CLAUDE_MIN_MAX_TOKENS = 4096
+
+
 @dataclass
 class BatchSummarizer(BaseSummarizer):
     """AI-based batch summarization using Claude Haiku (Tier 2)."""
@@ -435,14 +439,19 @@ class BatchSummarizer(BaseSummarizer):
         prompt = self._build_prompt(batch)
 
         try:
+            # No temperature: anthropic SDK 2.x has no such argument, and newer
+            # Claude models reject it. Those models may also think first, which
+            # counts toward max_tokens and puts a thinking block ahead of the text.
             response = self.client.messages.create(
                 model=self.model,
-                max_tokens=self.max_tokens_per_batch,
-                temperature=0.0,
+                max_tokens=max(self.max_tokens_per_batch, _CLAUDE_MIN_MAX_TOKENS),
                 messages=[{"role": "user", "content": prompt}],
             )
+            text = "".join(b.text for b in response.content if b.type == "text")
+            if not text:
+                raise ValueError(f"no text in response (stop_reason={response.stop_reason})")
 
-            summaries = self._parse_response(response.content[0].text, len(batch))
+            summaries = self._parse_response(text, len(batch))
             self._apply_summaries(batch, summaries)
 
             self._record_success()

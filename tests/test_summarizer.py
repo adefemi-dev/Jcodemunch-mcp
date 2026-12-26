@@ -162,6 +162,58 @@ def test_anthropic_summarizer_no_base_url():
     assert summarizer.client is mock_client
 
 
+class _ClaudeMessages:
+    """Same keyword signature as anthropic 2.x ``messages.create``: a removed
+    argument such as ``temperature`` raises TypeError, as the SDK does."""
+
+    def __init__(self, content):
+        self.content = content
+        self.calls = []
+
+    def create(self, *, model, max_tokens, messages):
+        from types import SimpleNamespace
+
+        self.calls.append({"model": model, "max_tokens": max_tokens})
+        return SimpleNamespace(content=self.content, stop_reason="end_turn")
+
+
+def _summarize_with_claude(content):
+    from types import SimpleNamespace
+
+    from jcodemunch_mcp.summarizer.batch_summarize import BatchSummarizer
+
+    with patch.object(BatchSummarizer, "_init_client"):
+        summarizer = BatchSummarizer()
+    messages = _ClaudeMessages(content)
+    summarizer.client = SimpleNamespace(messages=messages)
+    symbols = [
+        Symbol(
+            id="test::foo", file="test.py", name="foo", qualified_name="foo",
+            kind="function", language="python", signature="def foo():",
+        )
+    ]
+    summarizer._summarize_one_batch(symbols)
+    return symbols[0].summary, messages.calls[0]
+
+
+def test_anthropic_summarizer_skips_a_leading_thinking_block():
+    from types import SimpleNamespace
+
+    summary, call = _summarize_with_claude([
+        SimpleNamespace(type="thinking", thinking=""),
+        SimpleNamespace(type="text", text="1. Adds two numbers."),
+    ])
+    assert summary == "Adds two numbers."
+    assert call["max_tokens"] >= 4096, "thinking counts toward max_tokens"
+
+
+def test_anthropic_summarizer_without_text_falls_back_to_signature():
+    from types import SimpleNamespace
+
+    summary, _ = _summarize_with_claude([SimpleNamespace(type="thinking", thinking="")])
+    assert "def foo" in summary
+
+
 def test_gemini_summarizer_no_api_key():
     """GeminiBatchSummarizer falls back to signature when no API key is set."""
     with patch.dict("os.environ", {}, clear=True):
