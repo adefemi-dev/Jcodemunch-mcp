@@ -4,8 +4,8 @@
 
 ### Fixed
 - **AI summaries through Claude work again with current `anthropic` releases.**
-  The summarizer passed `temperature=0.0`, which `anthropic` 2.x no longer
-  accepts as an argument (`messages.create()` raises `TypeError`), so on a fresh
+  The summarizer passed `temperature=0.0`, which `anthropic` 1.0 and later
+  do not accept as an argument (`messages.create()` raises `TypeError`), so on a fresh
   install of the `[anthropic]` extra every batch fell back to signatures with
   only a log warning. The argument is gone, the answer is read by block type
   instead of from `content[0]`, and the output ceiling is at least 4,096 tokens

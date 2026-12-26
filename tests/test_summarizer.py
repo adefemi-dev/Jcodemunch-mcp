@@ -163,7 +163,7 @@ def test_anthropic_summarizer_no_base_url():
 
 
 class _ClaudeMessages:
-    """Same keyword signature as anthropic 2.x ``messages.create``: a removed
+    """Same keyword signature as anthropic 1.0+ ``messages.create``: a removed
     argument such as ``temperature`` raises TypeError, as the SDK does."""
 
     def __init__(self, content):

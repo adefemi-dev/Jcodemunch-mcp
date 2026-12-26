@@ -439,7 +439,7 @@ class BatchSummarizer(BaseSummarizer):
         prompt = self._build_prompt(batch)
 
         try:
-            # No temperature: anthropic SDK 2.x has no such argument, and newer
+            # No temperature: anthropic SDK 1.0 dropped the argument, and newer
             # Claude models reject it. Those models may also think first, which
             # counts toward max_tokens and puts a thinking block ahead of the text.
             response = self.client.messages.create(
