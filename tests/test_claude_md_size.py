@@ -66,6 +66,16 @@ def test_the_archive_exists_and_is_pointed_at():
     )
 
 
+def test_the_reference_tables_are_reachable():
+    """The file map, CLI table and env var table live in REFERENCE.md so that no
+    session pays for them. They are only useful if CLAUDE.md says where they are."""
+    reference = (ROOT / "REFERENCE.md").read_text(encoding="utf-8")
+    for heading in ("## Key Files", "## CLI Subcommands", "## Env Vars"):
+        assert f"\n{heading}\n" in reference, f"REFERENCE.md lost its {heading!r} table"
+        assert f"\n{heading}\n" not in _claude_md(), f"{heading!r} is back in CLAUDE.md"
+    assert "REFERENCE.md" in _claude_md()
+
+
 def test_the_archive_is_tracked_by_git():
     """⚠⚠ Present on disk is not the same as kept.
 

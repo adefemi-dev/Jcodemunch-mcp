@@ -70,11 +70,7 @@ Always use jCodemunch-MCP tools for code navigation. Never fall back to Read, Gr
 
 Your jcodemunch-mcp server narrows the exposed tool list based on the model you are running as. To avoid wasting requests on primitives when a composite would do, always include `model="<your-model-id>"` in your opening `plan_turn` call.
 
-Replace `<your-model-id>` with your active model:
-- Claude Opus variants → `claude-opus-4-7` (or any `claude-opus-*`)
-- Claude Sonnet variants → `claude-sonnet-4-6`
-- Claude Haiku variants → `claude-haiku-4-5`
-- GPT-4o / GPT-5 / o1 / Llama → use the model id as printed by your runner
+Replace `<your-model-id>` with the model id your runner reports. Claude ids are matched by family prefix (`claude-opus`, `claude-sonnet`, `claude-haiku`), so pass your own id rather than an example version.
 
 The `model=` parameter rides on the existing `plan_turn` call — it does **not** add a separate tool invocation. If `plan_turn` is not appropriate for a non-code task, call `announce_model(model="...")` once instead.
 

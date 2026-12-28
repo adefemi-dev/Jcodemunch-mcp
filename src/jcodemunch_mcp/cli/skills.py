@@ -182,10 +182,8 @@ def _build_skill_content() -> str:
         "The server narrows the exposed tool list based on the model you "
         "report via `plan_turn`'s `model` parameter. To get the right tier:",
         "",
-        "- Claude Opus → `claude-opus-4-7`",
-        "- Claude Sonnet → `claude-sonnet-4-6`",
-        "- Claude Haiku → `claude-haiku-4-5`",
-        "- Other models → the model id as your runner prints it",
+        "Pass the model id your runner reports. Claude ids are matched by "
+        "family prefix, so any version works.",
         "",
         "If `plan_turn` doesn't fit a given task, call "
         "`announce_model({\"model\": \"...\"})` once and proceed.",

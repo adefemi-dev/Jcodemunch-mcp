@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 DEFAULT_PROVIDERS: dict[str, dict[str, str]] = {
     "anthropic": {
         "low": "claude-haiku-4-5-20251001",
-        "medium": "claude-sonnet-4-20250514",
-        "high": "claude-opus-4-20250115",
+        "medium": "claude-sonnet-5-6",
+        "high": "claude-opus-5-6",
     },
     "openai": {
         "low": "gpt-4o-mini",

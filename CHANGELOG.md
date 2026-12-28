@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Fixed
+- **AI summaries through Claude work again with current `anthropic` releases.**
+  The summarizer passed `temperature=0.0`, which `anthropic` 1.0 and later
+  do not accept as an argument (`messages.create()` raises `TypeError`), so on a fresh
+  install of the `[anthropic]` extra every batch fell back to signatures with
+  only a log warning. The argument is gone, the answer is read by block type
+  instead of from `content[0]`, and the output ceiling is at least 4,096 tokens
+  so a model that thinks first still has room to answer.
+
+### Changed
+- **`CLAUDE.md` no longer carries its lookup tables.** Key Files, CLI Subcommands
+  and Env Vars moved verbatim to `REFERENCE.md`, which is read on demand. The
+  file every session loads goes from about 117 KB to 53 KB.
+
 ## [1.108.293] - 2026-08-23 - Ten skipped modules that hid 209 tests
 
 ### Fixed - ten skipped modules that hid 209 tests between them
